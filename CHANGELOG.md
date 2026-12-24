@@ -6,6 +6,16 @@ Design rationale, empirical research, and decision history live in [agentic-repo
 
 ---
 
+## [v0.5.9] — 2026-12-25
+
+**Nothing cuts a long session short any more.** A pass over every Claude Code setting that is on by default (research doc 19 §5) found three that work against long, unattended sessions.
+
+- **The full 1M context is used.** Since Claude Code 2.1.334, models with a 1M window compact near 400K unless told otherwise. `autoCompactWindow: 1000000` moves that to about 980K, measured on the same conversation. Whether auto-compact runs at all stays your machine's setting.
+- **An idle conversation is never summarized.** `idleCompaction: false`. By default Claude Code replaces a conversation of 200K tokens or more with a summary after about an hour without activity, and can do the same when you resume.
+- **Isolated agents see your unpushed commits.** `worktree.baseRef: "head"`. By default a worktree starts from the branch on the remote, so an agent working in one missed everything not yet pushed (reproduced: it did not see a local commit; now it does).
+
+---
+
 ## [v0.5.8] — 2026-12-24
 
 From a scan of Claude Code 2.1.297–2.1.358 and the Opus 5.6 and Sonnet 5.6 guides (research doc 19). The 5.6 guides say to keep existing prompts, so no rule changed because of the models. The scan did turn up several long-standing defects of ours.
