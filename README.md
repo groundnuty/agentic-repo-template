@@ -132,7 +132,7 @@ Skills and Agents count what lands **under `.claude/`** plus, in bold, what the 
 | `context7@claude-plugins-official` | — | ✓ | ✓ | ✓ | ✓ |
 | `agentic-paper@agentic-plugins` ⊕ — the paper/LaTeX capability suite (v0.3.0+) | — | — | ✓ | ✓ | — |
 
-The six `@claude-plugins-official` entries are enabled by declaration alone — Claude Code ships that marketplace. `agentic-paper@agentic-plugins` is **ours**, and a declaration alone installs nothing: `init.sh`/`upgrade.sh` run `claude plugin marketplace add` + `claude plugin install --scope project` and then verify. Every profile's base `settings.json` declares the `agentic-plugins` marketplace in `extraKnownMarketplaces`; only the paper tiers enable a plugin from it.
+The six `@claude-plugins-official` entries are declared, not installed: Claude Code loads each one only after you install it on your machine (`claude plugin install <name>@claude-plugins-official`, once with `--scope user` for all repos). `context7` also needs a sign-in through `/mcp`. `agentic-paper@agentic-plugins` is **ours**, and a declaration alone installs nothing: `init.sh`/`upgrade.sh` run `claude plugin marketplace add` + `claude plugin install --scope project` and then verify. Every profile's base `settings.json` declares the `agentic-plugins` marketplace in `extraKnownMarketplaces`; only the paper tiers enable a plugin from it.
 
 Dropped in v0.2.0: `elements-of-style` (dormant, natively superseded), `claude-md-management` (pre-Claude-5 model; `/doctor` trims natively), `feature-dev` (native `/code-review` supersedes) — re-enable any per-repo via `settings.local.json`.
 
@@ -248,7 +248,7 @@ From v0.3.0 the rest of the adopted corpus — the ten paper skills and five ref
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code) **v2.1.277 or later — required from v0.5.0.** The template ships no `CLAUDE.md`; Claude Code reads `AGENTS.md` natively only from 2.1.277, so an older version sees **no project instructions at all** (init and upgrade warn). 2.1.277 is also where `sandbox.excludedCommands` stopped exempting a whole compound command when one part matched; on older versions `git commit … && <anything>` runs unsandboxed, and the template withholds `git add:*`. Native reading also needs feature-flag fetching (not on Bedrock/Vertex/Foundry or with telemetry disabled), and is off in the first session after upgrading from Claude Code 2.1.276 or earlier.
+- [Claude Code](https://claude.com/claude-code) **v2.1.277 or later — required from v0.5.0; 2.1.341 or later recommended.** 2.1.319–2.1.325 closed gaps where deny rules missed quoted or wrapped commands and where the sandbox did not fully protect a worktree's git hooks; 2.1.341 hides saved SSH, cloud and similar logins from sandboxed commands by default. The template ships no `CLAUDE.md`; Claude Code reads `AGENTS.md` natively only from 2.1.277, so an older version sees **no project instructions at all** (init and upgrade warn). 2.1.277 is also where `sandbox.excludedCommands` stopped exempting a whole compound command when one part matched; on older versions `git commit … && <anything>` runs unsandboxed, and the template withholds `git add:*`. Native reading also needs feature-flag fetching (not on Bedrock/Vertex/Foundry or with telemetry disabled), and is off in the first session after upgrading from Claude Code 2.1.276 or earlier.
 - `jq` on your `$PATH` (for the init script's deep-merge).
 - The **`claude` CLI on your `$PATH` at init/upgrade time** (v0.3.0+) — capability-plugin delivery is a real `claude plugin marketplace add` + `claude plugin install --scope project` + verify, run by `init.sh`/`upgrade.sh`. Only the `paper` tiers declare a plugin; on the other profiles the step is a no-op. Without the CLI, init exits 5 / upgrade exits 4 and prints the exact commands to run by hand.
 - `git` on your `$PATH` — `upgrade.sh` clones the template, and `claude plugin marketplace add` clones the marketplace.
@@ -259,11 +259,11 @@ From v0.3.0 the rest of the adopted corpus — the ten paper skills and five ref
 
 ### Base `.claude/` (shipped to every profile)
 
-- `settings.json` — permissions (wildcard allow with bare tool names + deny list with `Edit(...)` rules for sensitive paths — `Edit(path)` covers all file-editing tools incl. `Write`/`NotebookEdit` per Claude Code v2.1.210+), sandbox (OS-level enforcement, cloud-safe by default — `enableWeakerNestedSandbox: true`, no `failIfUnavailable`; opt into the hard gate with `init.sh --strict-sandbox`; `sandbox.credentials.files` blocks sandboxed shells from reading credential dirs like `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/.netrc`), plugins (5 baseline, +`context7` on four profiles, +`agentic-paper` on the paper tiers), `extraKnownMarketplaces` (our `agentic-plugins` marketplace, on every profile), hooks (SessionStart / ConfigChange / PreCompact / SessionEnd), env (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`), `effortLevel: xhigh` + `verbose: true` tuned for agentic work.
+- `settings.json` — permissions (wildcard allow with bare tool names + deny list with `Edit(...)` rules for sensitive paths — `Edit(path)` covers all file-editing tools incl. `Write`/`NotebookEdit` per Claude Code v2.1.210+), sandbox (OS-level enforcement, cloud-safe by default — `enableWeakerNestedSandbox: true`, no `failIfUnavailable`; opt into the hard gate with `init.sh --strict-sandbox`; `sandbox.credentials.files` blocks sandboxed shells from reading credential dirs like `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/.netrc`, and `sandbox.credentials.envVars` removes named secrets such as `ANTHROPIC_API_KEY` and `AWS_SECRET_ACCESS_KEY` from their environment), plugins (5 baseline, +`context7` on four profiles, +`agentic-paper` on the paper tiers), `extraKnownMarketplaces` (our `agentic-plugins` marketplace, on every profile), hooks (SessionStart / ConfigChange / PreCompact / SessionEnd), `effortLevel: xhigh` + `verbose: true` tuned for agentic work.
 - `AGENTS.md` — the only instruction file. A template-managed region (always-on rules + the profile's guidance, refreshed on upgrade) and your own sections below it. Claude Code 2.1.277+, Codex and OpenCode all read it natively. **There is deliberately no `CLAUDE.md`:** Claude Code stops reading `AGENTS.md` natively as soon as any `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists at or above the working directory.
 - `rules/` — four base rules: `autonomous-work.md`, `operations.md` (path-scoped), `pr-discipline.md`, `project-conventions.md`.
 - `audit.log` — committed to git; `ConfigChange` hook appends a line on every `.claude/*` modification.
-- `session-reports/` — session transcripts and git-state snapshots from `PreCompact` / `SessionEnd` hooks.
+- `session-reports/` — git-state snapshots from the `PreCompact` / `SessionEnd` hooks, and session logs. Transcripts stay where Claude Code keeps them, under `~/.claude/projects/`.
 - `commands/template-check.md` — `/template-check` slash command; see [Upgrading](#upgrading).
 
 ### Post-init leftovers
@@ -300,7 +300,7 @@ Update it with `claude plugin update agentic-paper@agentic-plugins`.
 
 ### Declaration is not installation
 
-A committed `enabledPlugins` entry **installs nothing**. The marketplace registers, the plugin never arrives, and nothing errors — the skills are simply absent and Claude Code does not say so. That is why `init.sh` and `upgrade.sh` run a real three-step delivery, in your repo's directory:
+A committed `enabledPlugins` entry **installs nothing**. The marketplace registers and the plugin never arrives. Current Claude Code lists it as "isn't installed here" in the `/plugin` Errors tab; older versions said nothing. That is why `init.sh` and `upgrade.sh` run a real three-step delivery, in your repo's directory:
 
 ```bash
 claude plugin marketplace add groundnuty/agentic-plugins --scope project
@@ -317,7 +317,7 @@ If the step fails, it fails **loudly**: `init.sh` exits **5**, `upgrade.sh` exit
 The honest story, as measured:
 
 - Run **`claude plugin marketplace add groundnuty/agentic-plugins --scope project` once while online.** From then on `claude plugin install` works **offline**, from the local marketplace clone under `~/.claude/plugins/marketplaces/`. (`claude plugin uninstall` does not garbage-collect that clone — which is exactly what keeps later installs working offline.)
-- For a fully offline init, set `ARP_SKIP_PLUGIN_INSTALL=1`. The scaffold applies normally and the script prints the two commands, prefixed by a warning that the declaration alone is a silent no-op. Run them yourself when you next have network.
+- For a fully offline init, set `ARP_SKIP_PLUGIN_INSTALL=1`. The scaffold applies normally and the script prints the two commands, prefixed by a warning that the declaration alone installs nothing. Run them yourself when you next have network.
 - **`CLAUDE_CODE_PLUGIN_SEED_DIR` is not a substitute for the install.** It seeds marketplaces and caches into a *session*; `claude plugin install` does not consult it, and with a seed set but git transport dead the install fails with *"Plugin not found in marketplace"*. Treat it as container-image tooling for pre-baking the marketplace clone, not as the offline install path.
 
 ### Do not rename the marketplace key
@@ -331,14 +331,14 @@ Each profile ships a **`.mcp.json.example`** at the repo root — pinned, opt-in
 Three rules keep this safe:
 
 1. **Do not rename the server keys.** The template pre-ships `permissions.allow` entries (and for `papers`, Sci-Hub **deny** rules) keyed to these exact names — renaming silently disarms them.
-2. **MCP servers run outside the Bash sandbox.** `sandbox.network`, `denyRead`, and `credentials` do not constrain them. Enable only servers you trust; the `fetch` server in particular can reach internal IPs (upstream's own SSRF caution) and therefore ships commented-out.
+2. **MCP servers run outside the Bash sandbox.** `sandbox.network`, `denyRead`, and `credentials` do not constrain them. Enable only servers you trust; that is why every one ships commented out.
 3. **Live config stays local.** `.mcp.json` and `k8s-mcp.toml` are gitignored (they can carry DSNs and kubeconfig paths); use `${ENV_VAR}` references, never inline secrets. The `.example` files are template-owned and regenerated by `upgrade.sh`; your live `.mcp.json` is never touched.
 
 Local servers need `uv` (for `uvx`) or Node (for `npx`) on PATH. Servers are version-pinned; bumping a pin is a deliberate act (watch the upstream repo for CVEs — the template refreshes pins per release, but your live `.mcp.json` is yours to update).
 
 ## Sandbox `excludedCommands` — why each entry (v0.2.0+)
 
-Excluded commands run **entirely outside** the sandbox, and matching is broad (a pattern can match the whole invocation — [claude-code#45113](https://github.com/anthropics/claude-code/issues/45113), [#81157](https://github.com/anthropics/claude-code/issues/81157)). v0.2.0 removed `git:*` (it unsandboxed most autonomous commands, nullifying `denyRead`/`credentials` — the highest-severity finding of our July 2026 audit) and the substring-hazard entries (`nix:*` matched "unix"; `aws:*`/`az:*`/`gcloud:*` in the code profile matched ordinary words). What remains, and why:
+Excluded commands run **entirely outside** the sandbox. A call leaves it only when every command in it matches an entry, and a `cd`, a redirect or heredoc, a `$(…)` or a full path keeps it inside. v0.2.0 removed `git:*` (it unsandboxed most autonomous commands, nullifying `denyRead`/`credentials` — the highest-severity finding of our July 2026 audit) and the substring-hazard entries (`nix:*` matched "unix"; `aws:*`/`az:*`/`gcloud:*` in the code profile matched ordinary words). What remains, and why:
 
 | Entry | Why it cannot run sandboxed |
 |---|---|
@@ -349,6 +349,8 @@ Excluded commands run **entirely outside** the sandbox, and matching is broad (a
 | `helm/kubectl/kustomize/terraform/docker/podman:*` (code profile) | Go-binary TLS fails under Seatbelt; docker daemon socket |
 
 **Not excluded since v0.5.5: `gpg` and `gpg-agent`.** git starts gpg as its own child, so a signing `git commit`/`git tag` reaches the key without them (verified live). Excluding them only let a *bare* `gpg` command run with full access to `~/.gnupg`; deny rules now also refuse secret-key exports (`gpg --export-secret-keys` and variants). Signing works for the plain shapes only — `git commit -m … [-m …]`, `git add … && git commit …`, `git tag -s` — and fails for a heredoc or `$(…)` message, `git -C`, or a trailing `&& …`; the `pr-discipline` rule tells agents to use the plain shapes.
+
+**Do not set `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` in a repo that relies on the sandbox (removed in v0.5.8).** On Linux it makes Claude Code ignore `excludedCommands` and the built-in list of hidden credentials, and in our tests sandboxed commands could then write anywhere the user can (3 of 3 runs, against 0 of 3 without it; Claude Code 2.1.330).
 
 Git now runs **sandboxed**. If signed tags or ssh-remote pushes fail in your environment, the failed command falls back to the regular permission flow (a prompt, not breakage); a per-repo escape hatch is `settings.local.json` → `sandbox.excludedCommands: ["git tag:*"]` — scope it to the narrow operation, never `git:*`.
 

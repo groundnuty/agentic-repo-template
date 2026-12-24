@@ -21,9 +21,6 @@
     "session-report@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true
   },
-  "env": {
-    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"
-  },
   "extraKnownMarketplaces": {
     "agentic-plugins": {
       "source": {
@@ -37,7 +34,7 @@
       {
         "hooks": [
           {
-            "command": "printf '%s\\t%s\\t%s\\n' \"$(date -u +%FT%TZ)\" \"$(git config user.email 2>/dev/null || echo -)\" \"${CLAUDE_HOOK_FILE:-?}\" >> \"$CLAUDE_PROJECT_DIR/.claude/audit.log\"",
+            "command": "sh -c 'F=$(jq -r \"[.source, .file_path] | map(select(.)) | join(\\\" \\\")\" 2>/dev/null); printf \"%s\\t%s\\t%s\\n\" \"$(date -u +%FT%TZ)\" \"$(git config user.email 2>/dev/null || echo -)\" \"${F:-?}\" >> \"$CLAUDE_PROJECT_DIR/.claude/audit.log\"'",
             "type": "command"
           }
         ]
@@ -47,7 +44,7 @@
       {
         "hooks": [
           {
-            "command": "sh -c 'mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/session-reports\"; TS=$(date -u +%Y%m%dT%H%M%SZ); [ -n \"$CLAUDE_TRANSCRIPT_PATH\" ] && cp \"$CLAUDE_TRANSCRIPT_PATH\" \"$CLAUDE_PROJECT_DIR/.claude/session-reports/${TS}-precompact-transcript.jsonl\" 2>/dev/null; { echo \"# Pre-compact $TS\"; git -C \"$CLAUDE_PROJECT_DIR\" status -sb; echo; git -C \"$CLAUDE_PROJECT_DIR\" log --oneline -10; } > \"$CLAUDE_PROJECT_DIR/.claude/session-reports/${TS}-precompact-gitstate.md\"; echo \"[PreCompact] Context compaction imminent. Transcript archived at .claude/session-reports/${TS}-precompact-transcript.jsonl - run /compact-prepare to save what this session learned before history is compressed.\" >&2'",
+            "command": "sh -c 'R=\"$CLAUDE_PROJECT_DIR/.claude/session-reports\"; mkdir -p \"$R\"; TS=$(date -u +%Y%m%dT%H%M%SZ); { echo \"# Pre-compact $TS\"; git -C \"$CLAUDE_PROJECT_DIR\" status -sb; echo; git -C \"$CLAUDE_PROJECT_DIR\" log --oneline -10; } > \"$R/${TS}-precompact-gitstate.md\" 2>/dev/null; echo \"Keep every file path, directory and file name mentioned so far verbatim, along with what was done or decided for each. Keep every correction, preference and decision the user gave, including those in an earlier summary. Also record what was searched for, run, skipped or ruled out, including results that came to nothing, and what is still in progress.\"'",
             "timeout": 30000,
             "type": "command"
           }
@@ -58,7 +55,7 @@
       {
         "hooks": [
           {
-            "command": "sh -c 'mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/session-reports\"; TS=$(date -u +%Y%m%dT%H%M%SZ); { echo \"# Session end $TS\"; git -C \"$CLAUDE_PROJECT_DIR\" status -sb; echo; git -C \"$CLAUDE_PROJECT_DIR\" log --oneline -10; } > \"$CLAUDE_PROJECT_DIR/.claude/session-reports/${TS}-session-end.md\"'",
+            "command": "sh -c 'R=\"$CLAUDE_PROJECT_DIR/.claude/session-reports\"; mkdir -p \"$R\"; TS=$(date -u +%Y%m%dT%H%M%SZ); { echo \"# Session end $TS\"; git -C \"$CLAUDE_PROJECT_DIR\" status -sb; echo; git -C \"$CLAUDE_PROJECT_DIR\" log --oneline -10; } > \"$R/${TS}-session-end.md\" 2>/dev/null; exit 0'",
             "timeout": 10000,
             "type": "command"
           }
@@ -115,6 +112,17 @@
       "ListMcpResourcesTool",
       "ReadMcpResourceTool",
       "mcp__fetch__*"
+    ],
+    "ask": [
+      "mcp__claude_ai_Gmail__send_message",
+      "mcp__claude_ai_Gmail__reply",
+      "mcp__claude_ai_Gmail__forward",
+      "mcp__claude_ai_Gmail__trash_message",
+      "mcp__claude_ai_Gmail__trash_thread",
+      "mcp__claude_ai_Gmail__delete_draft",
+      "mcp__claude_ai_Gmail__delete_label",
+      "mcp__claude_ai_Gmail__mark_message_spam",
+      "mcp__claude_ai_Gmail__mark_thread_spam"
     ],
     "deny": [
       "Bash(sudo *)",
@@ -207,6 +215,40 @@
     "allowUnsandboxedCommands": true,
     "autoAllowBashIfSandboxed": true,
     "credentials": {
+      "envVars": [
+        {
+          "mode": "deny",
+          "name": "ANTHROPIC_API_KEY"
+        },
+        {
+          "mode": "deny",
+          "name": "ANTHROPIC_AUTH_TOKEN"
+        },
+        {
+          "mode": "deny",
+          "name": "CLAUDE_CODE_OAUTH_TOKEN"
+        },
+        {
+          "mode": "deny",
+          "name": "AWS_SECRET_ACCESS_KEY"
+        },
+        {
+          "mode": "deny",
+          "name": "AWS_SESSION_TOKEN"
+        },
+        {
+          "mode": "deny",
+          "name": "AZURE_CLIENT_SECRET"
+        },
+        {
+          "mode": "deny",
+          "name": "NPM_TOKEN"
+        },
+        {
+          "mode": "deny",
+          "name": "PYPI_TOKEN"
+        }
+      ],
       "files": [
         {
           "mode": "deny",

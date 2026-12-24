@@ -3,7 +3,7 @@ name: permission-check
 description: Diagnose why Claude Code is or isn't asking for permission — which permission mode the session started in, where it came from, and which allow/deny rules apply. Use when the user asks why they are being prompted, why bypass or auto mode isn't taking effect, or to check their permissions. Read-only; reads files outside the repo only after the user agrees.
 argument-hint: "(no arguments)"
 allowed-tools: ["Read", "Bash", "Glob"]
-disallowed-tools: ["Edit", "Write", "MultiEdit"]
+disallowed-tools: ["Edit", "Write", "NotebookEdit"]
 ---
 
 <!-- Adapted from pedrohcgs/claude-code-my-workflow (MIT), https://github.com/pedrohcgs/claude-code-my-workflow -->
@@ -110,8 +110,8 @@ Ask the user to run `/status` (or read the footer: "auto mode on", "plan mode on
 
 ```
 === STARTING MODE ===
---permission-mode flag:            (not used)
-managed settings:                  (none)
+--permission-mode flag:            (not checked — ask the user)
+managed settings:                  (not checked — ask the user)
 .claude/settings.local.json:       defaultMode: bypassPermissions   ← IGNORED here (project file) → Manual
 .claude/settings.json:             (not set)
 ~/.claude/settings.json:           (not read — needs your OK)

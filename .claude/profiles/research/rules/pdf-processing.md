@@ -14,7 +14,7 @@ paths:
 
 Ghostscript page-range splitting (`-dFirstPage` / `-dLastPage`) is for oversized or corrupt files only, after a direct read errors.
 
-Scanned PDFs get no OCR from Read. Run `docling` (via `uvx`, pinned) or `ocrmypdf` first, keeping the output a PDF so page citations still resolve.
+Read shows page ranges as images, so scans are readable as they are. When you need text you can search or quote exactly, add a text layer with `ocrmypdf` first: its output is still a PDF, so page citations resolve.
 
 Papers you download go in `papers/` with an `INDEX.md` entry; user-provided documents go in `input/`.
 

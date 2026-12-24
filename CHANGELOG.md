@@ -6,6 +6,26 @@ Design rationale, empirical research, and decision history live in [agentic-repo
 
 ---
 
+## [v0.5.8] — 2026-12-24
+
+From a scan of Claude Code 2.1.297–2.1.358 and the Opus 5.6 and Sonnet 5.6 guides (research doc 19). The 5.6 guides say to keep existing prompts, so no rule changed because of the models. The scan did turn up several long-standing defects of ours.
+
+**Upgrade if you use this template on Linux.**
+
+- **The sandbox now works on Linux.** `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, set by this template since v0.1.0, makes Claude Code on Linux ignore `excludedCommands`, so signed commits could not work there. In our tests it also let sandboxed commands write outside the project: 3 of 3 runs, against 0 of 3 without it. It is gone. `sandbox.credentials.envVars` now removes eight named secrets (`ANTHROPIC_API_KEY`, `AWS_SECRET_ACCESS_KEY`, `NPM_TOKEN`, …) from sandboxed commands instead. The old setting also covered hooks and MCP servers; the new list does not.
+- **Sending or deleting mail asks first.** The claude.ai Gmail connector gained tools that send, forward and delete, and our allow rule covered them. Nine of them now have an `ask` rule, which also holds in auto mode.
+- **Session logs and checkpoints can be committed.** The rules say they are; `.gitignore` excluded them, so a checkpoint made for another machine stayed on the first one. The upgrade adds the exceptions to your `.gitignore`.
+- **The hooks do what they say.** They read variables Claude Code never set. PreCompact claimed to archive a transcript and never did, its reminder was never shown, and the audit log recorded `?` for every changed file. PreCompact now tells the compaction summary to keep file paths, decisions and dead ends, using wording Anthropic tested for Sonnet 5.6, and the audit log names the file. Snapshots also work before the first commit.
+- **Compaction gives no warning,** so the rules now say to run `/compact-prepare` at natural breaks instead of waiting for one. It also says that auto-memory is background to Claude, not a rule (Claude Code 2.1.348).
+- **Instructions corrected:** `/agentic-paper:humanizer` rewrites a file you name (we said it only reports); scanned PDFs are readable as images, and `docling` was wrong for keeping page citations; agents ask you to add an MCP allow rule instead of adding it; `/permission-check` no longer reports settings it did not check; signing also fails with a `cd` or a redirect in the call.
+- **MCP examples refreshed; two of them could not start.** `paper-search-mcp` 0.1.4 and `arxiv-latex-mcp` 0.2.2 crash with the current MCP SDK, and `mcp-dblp` 1.4.1 lost its data source when dblp.org began blocking API clients. Now: `paper-search-mcp` with `mcp<2`, `arxiv-latex-mcp` 0.4.0, `mcp-dblp` 2.1.1 (large: upstream says ~1.3 GB to download, ~4.2 GB on disk), `mcp-server-fetch` 2026.12.18 (fixes five advisories), `arxiv-mcp-server` 0.8.2, `openalex` 0.11.6. A new test starts each keyless server with the command we ship. **Your live `.mcp.json` is never touched by an upgrade: copy the new pins over if you use these servers.**
+- **`zotero-mcp-server`: install only with the pin.** Version 0.18.1 was malware, published on 2026-12-10 from the maintainer's stolen account (OSV MAL-2026-21771). The pinned 0.13.0 is not affected.
+- **`dbhub` can write to your database.** The example said nothing about it; it now tells you to use a read-only database user.
+- **`/checkpoint`** records only what the session established, since the next one takes the file as fact.
+- **Plugins:** the README now says that the six `claude-plugins-official` entries are declared, not installed. Claude Code loads them only after you install them.
+
+---
+
 ## [v0.5.7] — 2026-10-17
 
 - **`art --help` showed an install command that 404s.** It downloaded `.../main/arp.sh`, a file that never existed; the CLI is `art.sh`. Fixed, and a test now checks that every install URL in the README, the scripts and the commands points at a file the template ships.

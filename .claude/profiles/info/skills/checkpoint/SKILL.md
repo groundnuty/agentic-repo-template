@@ -18,7 +18,7 @@ Three mechanisms look interchangeable; only one of them travels. **Auto-memory**
 ## When to use
 
 - Before handing the repo to a collaborator — or to yourself on another machine, where auto-memory does not follow.
-- Before a long break, a model switch, or the end of a working day — and when the `PreCompact` hook warns that compaction is imminent and mid-plan context is about to be compressed.
+- Before a long break, a model switch, or the end of a working day — and before `/compact`, when mid-plan context is about to be compressed.
 
 ## When not to use
 
@@ -27,7 +27,7 @@ Three mechanisms look interchangeable; only one of them travels. **Auto-memory**
 
 ## Phase 1 — Gather state
 
-Read these in order. If a source is missing, record `(none on disk)` rather than inventing content.
+Read these in order. If a source is missing, record `(none on disk)` rather than inventing content. Write only what this session established, and cite `path:line` only for lines you read in it: the next session takes this file as fact.
 
 1. **Git state** — `git branch --show-current`, `git status -s`, `git log --oneline -10`, `git diff --stat HEAD`. Capture the branch, uncommitted file count, recent subjects, and files touched this session.
 2. **Latest session log** — `ls -t .claude/session-reports/session_logs/*.md 2>/dev/null | head -1`. Pull its open questions, blockers, and next steps.

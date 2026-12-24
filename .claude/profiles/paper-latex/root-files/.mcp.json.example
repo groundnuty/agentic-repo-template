@@ -2,25 +2,25 @@
   "mcpServers": {
     "_readme": "Copy to .mcp.json; enable a server by renaming its '//<name>-uncomment' key to '<name>' ('//...' keys are inert docs; the file is valid JSON as-is). Servers run OUTSIDE the Bash sandbox. Allow entries for these exact key names are pre-shipped — DO NOT RENAME the keys, especially 'papers' (its Sci-Hub deny rules target mcp__papers__* names; renaming fails open). Local servers need uv (uvx) or Node (npx) on PATH.",
 
-    "//fetch": "Verbatim page text with paging; fixes WebFetch lossiness. 1 tool. Anthropic, MIT. CAUTION (upstream): can reach local/internal IPs (SSRF).",
-    "//fetch-uncomment": { "command": "uvx", "args": ["mcp-server-fetch==2026.8.18"] },
+    "//fetch": "Verbatim page text with paging; fixes WebFetch lossiness. 1 tool. Anthropic, MIT. Refuses local/internal addresses by default since 2026.12.",
+    "//fetch-uncomment": { "command": "uvx", "args": ["mcp-server-fetch==2026.12.18"] },
 
-    "//dblp": "CS conferences/workshops + authoritative BibTeX. Keyless, 7 tools.",
-    "//dblp-uncomment": { "command": "uvx", "args": ["mcp-dblp==1.4.1"] },
+    "//dblp": "CS conferences/workshops + authoritative BibTeX. Keyless, 7 tools. HEAVY: 2.x works from a local copy because dblp.org now blocks API clients; upstream says the first use downloads ~1.3 GB and keeps ~4.2 GB in ~/.mcp-dblp.",
+    "//dblp-uncomment": { "command": "uvx", "args": ["mcp-dblp==2.1.1"] },
 
-    "//arxiv": "arXiv search with a LOCAL corpus + LaTeX-section extraction. Keyless, 14 tools.",
-    "//arxiv-uncomment": { "command": "uvx", "args": ["arxiv-mcp-server==0.7.2", "--storage-path", "./papers"] },
+    "//arxiv": "arXiv search with a LOCAL corpus + LaTeX-section extraction. Keyless, 19 tools.",
+    "//arxiv-uncomment": { "command": "uvx", "args": ["arxiv-mcp-server==0.8.2", "--storage-path", "./papers"] },
 
     "//openalex": "OpenAlex citation graph. 5 tools. Scoped package — unscoped 'openalex-mcp-server' is different software.",
-    "//openalex-uncomment": { "command": "npx", "args": ["-y", "@cyanheads/openalex-mcp-server@0.7.15"] },
+    "//openalex-uncomment": { "command": "npx", "args": ["-y", "@cyanheads/openalex-mcp-server@0.11.6"] },
 
-    "//papers": "paper-search-mcp: 21-source search (arXiv, PubMed, bioRxiv, medRxiv, IACR, Google Scholar, ...) + per-source download/read. ~63 tools (deferred-loaded). Point save_path args at papers/. NOTE: its two Sci-Hub tools (download_scihub, download_with_fallback — use_scihub defaults true) are DENIED in settings.json; keep the key named 'papers' so those denies hold.",
-    "//papers-uncomment": { "command": "uvx", "args": ["paper-search-mcp==0.1.4"] },
+    "//papers": "paper-search-mcp: 21-source search (arXiv, PubMed, bioRxiv, medRxiv, IACR, Google Scholar, ...) + per-source download/read. 57 tools (deferred-loaded). Point save_path args at papers/: its downloads overwrite an existing file. The 'mcp<2' argument is needed: 0.1.4 crashes on start with the current SDK. NOTE: its two Sci-Hub tools (download_scihub, download_with_fallback — use_scihub defaults true) are DENIED in settings.json; keep the key named 'papers' so those denies hold.",
+    "//papers-uncomment": { "command": "uvx", "args": ["--with", "mcp<2", "paper-search-mcp==0.1.4"] },
 
-    "//zotero": "Zotero library access, LOCAL read-only mode (no credentials leave the machine). 38 tools — heaviest server named here. Install first: uv tool install zotero-mcp-server==0.13.0. Zero-MCP alternative: Better BibTeX auto-export to a .bib the toolchain reads directly.",
+    "//zotero": "Zotero library access, LOCAL read-only mode (no credentials leave the machine). 38 tools — heaviest server named here. Install first, WITH the pin: uv tool install zotero-mcp-server==0.13.0 (0.18.1 on PyPI was malware, published 2026-12-10 from a stolen account; do not install unpinned or run 'zotero-mcp update'). Zero-MCP alternative: Better BibTeX auto-export to a .bib the toolchain reads directly.",
     "//zotero-uncomment": { "command": "zotero-mcp", "env": { "ZOTERO_LOCAL": "true" } },
-"//arxivlatex": "arXiv LaTeX source, section-addressable (math/macros survive rendering). 4 tools. CHECK FIRST: may be redundant with the alphaXiv connector if it returns LaTeX-fidelity text.",
-    "//arxivlatex-uncomment": { "command": "uvx", "args": ["arxiv-latex-mcp==0.2.2"] }
+"//arxivlatex": "arXiv LaTeX source, section-addressable (math/macros survive rendering). 5 tools. CHECK FIRST: may be redundant with the alphaXiv connector if it returns LaTeX-fidelity text.",
+    "//arxivlatex-uncomment": { "command": "uvx", "args": ["arxiv-latex-mcp==0.4.0"] }
   }
 }
 

@@ -5,7 +5,6 @@ paths:
   - ".claude/skills/*/SKILL.md"
   - ".claude/rules/*.md"
   - ".claude/agents/*.md"
-alwaysApply: false
 ---
 
 <!-- Adapted from pedrohcgs/claude-code-my-workflow (MIT), https://github.com/pedrohcgs/claude-code-my-workflow -->

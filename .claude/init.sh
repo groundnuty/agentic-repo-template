@@ -27,13 +27,13 @@ set -eu
 
 VALID_PROFILES=(info research paper paper-latex code)
 JQ="${JQ:-jq}"
-TEMPLATE_VERSION="v0.5.7"
+TEMPLATE_VERSION="v0.5.8"
 
 # --- capability plugins (v0.3) ------------------------------------------------
 # A profile "declares" a plugin by carrying <name>@$MARKETPLACE_NAME in the
-# enabledPlugins of its settings overlay. A committed declaration alone is a
-# SILENT NO-OP (spike U6): the marketplace registers, the plugin never arrives,
-# nothing errors. So init.sh must also add+install+verify — see ensure_plugins.
+# enabledPlugins of its settings overlay. A committed declaration alone
+# installs nothing (spike U6): the marketplace registers, the plugin never arrives.
+# So init.sh must also add+install+verify — see ensure_plugins.
 MARKETPLACE_NAME="${ARP_MARKETPLACE_NAME:-agentic-plugins}"
 MARKETPLACE_SOURCE="${ARP_MARKETPLACE_SOURCE:-groundnuty/agentic-plugins}"
 
@@ -505,7 +505,7 @@ ensure_plugins() {
 
   if [ "${ARP_SKIP_PLUGIN_INSTALL:-}" = "1" ]; then
     echo "warning: ARP_SKIP_PLUGIN_INSTALL=1 — the plugin step was SKIPPED." >&2
-    echo "warning: the declaration in .claude/settings.json is a SILENT NO-OP on its own;" >&2
+    echo "warning: the declaration in .claude/settings.json installs nothing on its own;" >&2
     echo "warning: the skills/agents it names are ABSENT until you run, IN THIS DIRECTORY:" >&2
     print_plugin_commands "$declared" "  " >&2
     return 0

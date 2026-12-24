@@ -738,6 +738,13 @@ if [ -f AGENTS.md ] && [ ! -L AGENTS.md ]; then
   done
 fi
 
+# Session logs, merge reports and checkpoints are meant to be committed, but the
+# .gitignore shipped until v0.5.7 excluded them with the machine-written snapshots.
+if [ -f .gitignore ] && grep -qxF '.claude/session-reports/*' .gitignore && ! grep -qF 'session-reports/session_logs/' .gitignore; then
+  printf '\n# Written to be committed (v0.5.8)\n!.claude/session-reports/session_logs/\n!.claude/session-reports/merges/\n!.claude/session-reports/*_checkpoint_*.md\n' >> .gitignore
+  echo "  .gitignore: session logs, merge reports and checkpoints can now be committed"
+fi
+
 # Ensure the backup directory is gitignored.
 if [ -f .gitignore ] && ! grep -q '^\.claude\.pre-upgrade-' .gitignore; then
   printf '\n# Template upgrade backups\n.claude.pre-upgrade-*/\n' >> .gitignore

@@ -17,7 +17,8 @@
   ],
   ".extraKnownMarketplaces": [],
   ".env": [
-    "ENABLE_LSP_TOOL"
+    "ENABLE_LSP_TOOL",
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"
   ],
   ".permissions.allow": [],
   ".permissions.deny": [],

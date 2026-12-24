@@ -4,9 +4,9 @@ description: Flush what this session learned into the files that outlive it - AG
 
 # /compact-prepare
 
-Run this **before context is lost** — when the `PreCompact` hook warns that
-compaction is imminent, at the end of a working session, or whenever you would
-otherwise type *"update AGENTS.md, memory and rules with whatever you'll
+Run this **before context is lost** — before `/compact`, at natural breaks in
+long work (automatic compaction gives no warning), at the end of a working
+session, or whenever you would otherwise type *"update AGENTS.md, memory and rules with whatever you'll
 need to keep working well."*
 
 Compaction compresses the conversation; it does not write anything to disk. What
@@ -36,7 +36,7 @@ category rather than padding it.
 |---|---|---|
 | Guidance every agent needs, every session — including stack, commands, layout and do-not-touch zones | `AGENTS.md`, **below** `<!-- END template-managed -->`, in its matching section | The only instruction file: Claude Code, Codex and OpenCode all read it natively, and upgrades never touch that part |
 | Only relevant to certain files | a path-scoped rule in `.claude/rules/` with `paths:` frontmatter | Loads only when those files are touched; costs nothing otherwise |
-| A machine-local preference or learning | auto-memory (`/memory`) | Never syncs, never commits — right for "on this machine, X" |
+| A machine-local preference or learning | auto-memory (`/memory`) | Never syncs, never commits — right for "on this machine, X". Claude reads it as background, not as a rule it must follow (Claude Code 2.1.348+), so a rule goes in `AGENTS.md` |
 | Where-am-I / what-is-next | ask the user to run `/checkpoint` (only they can invoke it) | A committed artifact that travels to other machines and collaborators |
 | The narrative of what happened | the session log in `.claude/session-reports/session_logs/` (skeleton: `.claude/templates/session-log.md`) | Story, not instruction |
 

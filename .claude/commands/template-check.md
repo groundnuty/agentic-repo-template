@@ -30,7 +30,7 @@ Compare the template version applied to this repo against the latest public rele
 4. **Fetch CHANGELOG delta** (only when behind):
 
    ```bash
-   gh api repos/groundnuty/agentic-repo-template/contents/CHANGELOG.md --jq '.content' | base64 -d
+   curl -fsSL https://raw.githubusercontent.com/groundnuty/agentic-repo-template/main/CHANGELOG.md
    ```
 
    Extract entries strictly between the stamp's `version` (exclusive) and the latest tag (inclusive). Show one bullet per version with its headline description. Do not paste the full CHANGELOG.
@@ -84,4 +84,4 @@ Could not reach api.github.com — latest version unknown.
 
 - `api.github.com` is already on the default sandbox network allowlist — no extra permissions needed.
 - Private forks: this command always hits the public `groundnuty/agentic-repo-template` repo. If you maintain a private fork, edit this file to point at your fork's API.
-- Upgrade discipline is documented in the template README's "Upgrading" section. This command tells you *that* you're behind; the README tells you *how* to catch up.
+- This command only reports that you're behind. `/template-upgrade` does the upgrade.
