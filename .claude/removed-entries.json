@@ -10,7 +10,12 @@
   ".enabledPlugins": [
     "elements-of-style@superpowers-marketplace",
     "claude-md-management@claude-plugins-official",
-    "feature-dev@claude-plugins-official"
+    "feature-dev@claude-plugins-official",
+    "commit-commands@claude-plugins-official",
+    "hookify@claude-plugins-official",
+    "session-report@claude-plugins-official",
+    "claude-code-setup@claude-plugins-official",
+    "context7@claude-plugins-official"
   ],
   ".marketplaces": [
     "superpowers-marketplace"
@@ -20,7 +25,9 @@
     "ENABLE_LSP_TOOL",
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"
   ],
-  ".permissions.allow": [],
+  ".permissions.allow": [
+    "mcp__plugin_context7_context7__*"
+  ],
   ".permissions.deny": [],
   ".permissions.ask": [],
   ".hooks": []

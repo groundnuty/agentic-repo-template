@@ -110,29 +110,24 @@ Every artifact by exact name, one row per item. Cell `✓` means the artifact is
 
 | Profile | Plugins | Rules | Always-on rule words | Skills | Agents | Hooks | Templates | `.mcp.json.example` |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|
-| `info` | 5 | 9 | ~1,070 | 2 | — | 1 | 6 | ✓ |
-| `research` | 6 | 13 | ~1,870 | 2 | — | 1 | 6 | ✓ |
-| `paper` | 7 | 17 | ~2,060 | 2 + **10 via plugin** | **5 via plugin** | 3 | 7 | ✓ |
-| `paper-latex` | 7 | 18 | ~2,060 | 2 + **10 via plugin** | **5 via plugin** | 4 | 7 | ✓ |
-| `code` | 6 | 12 | ~1,210 | 2 | — | 1 | 6 | ✓ |
+| `info` | 1 | 9 | ~1,070 | 2 | — | 1 | 6 | ✓ |
+| `research` | 1 | 13 | ~1,870 | 2 | — | 1 | 6 | ✓ |
+| `paper` | 2 | 17 | ~2,060 | 2 + **10 via plugin** | **5 via plugin** | 3 | 7 | ✓ |
+| `paper-latex` | 2 | 18 | ~2,060 | 2 + **10 via plugin** | **5 via plugin** | 4 | 7 | ✓ |
+| `code` | 1 | 12 | ~1,210 | 2 | — | 1 | 6 | ✓ |
 
 "Always-on rule words" counts only rules **without** `paths:` frontmatter — the context every session actually carries. v0.2.0 cut this 61–75% per profile versus v0.1.22 (e.g. paper-latex 8,194 → 2,061 words); the rest loads only when matching files are touched, or lives in skills invoked on demand. On the paper tiers the plugin adds ~1,900 always-on tokens of its own (skill + agent descriptions) once installed.
 
 Skills and Agents count what lands **under `.claude/`** plus, in bold, what the plugin delivers. The two file-copied skills on every profile are `checkpoint` and `permission-check`; the paper tiers file-copy **zero** agents. Hooks count shipped hook scripts under `.claude/hooks/`; all of them are **opt-in** (nothing runs until you reference it from `settings.local.json`).
 
-### Plugins (7 unique — `context7` conditional, `agentic-paper` ours)
+### Plugins (2 unique — `superpowers`, and `agentic-paper`, which is ours)
 
 | Plugin | info | research | paper | paper-latex | code |
 |---|:-:|:-:|:-:|:-:|:-:|
 | `superpowers@claude-plugins-official` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `commit-commands@claude-plugins-official` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `session-report@claude-plugins-official` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `hookify@claude-plugins-official` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `claude-code-setup@claude-plugins-official` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `context7@claude-plugins-official` | — | ✓ | ✓ | ✓ | ✓ |
 | `agentic-paper@agentic-plugins` ⊕ — the paper/LaTeX capability suite (v0.3.0+) | — | — | ✓ | ✓ | — |
 
-The six `@claude-plugins-official` entries are declared, not installed: Claude Code loads each one only after you install it on your machine (`claude plugin install <name>@claude-plugins-official`, once with `--scope user` for all repos). `context7` also needs a sign-in through `/mcp`. `agentic-paper@agentic-plugins` is **ours**, and a declaration alone installs nothing: `init.sh`/`upgrade.sh` run `claude plugin marketplace add` + `claude plugin install --scope project` and then verify. Every profile's base `settings.json` declares the `agentic-plugins` marketplace in `extraKnownMarketplaces`; only the paper tiers enable a plugin from it.
+`superpowers` is declared, not installed: Claude Code loads it only after you install it, once per machine for all repos: `claude plugin install superpowers@claude-plugins-official --scope user`. `init.sh` and `upgrade.sh` remind you when it is missing. `agentic-paper@agentic-plugins` is **ours**, and a declaration alone installs nothing: `init.sh`/`upgrade.sh` run `claude plugin marketplace add` + `claude plugin install --scope project` and then verify. Every profile's base `settings.json` declares the `agentic-plugins` marketplace in `extraKnownMarketplaces`; only the paper tiers enable a plugin from it.
 
 Dropped in v0.2.0: `elements-of-style` (dormant, natively superseded), `claude-md-management` (pre-Claude-5 model; `/doctor` trims natively), `feature-dev` (native `/code-review` supersedes) — re-enable any per-repo via `settings.local.json`.
 
@@ -259,7 +254,7 @@ From v0.3.0 the rest of the adopted corpus — the ten paper skills and five ref
 
 ### Base `.claude/` (shipped to every profile)
 
-- `settings.json` — permissions (wildcard allow with bare tool names + deny list with `Edit(...)` rules for sensitive paths — `Edit(path)` covers all file-editing tools incl. `Write`/`NotebookEdit` per Claude Code v2.1.210+), sandbox (OS-level enforcement, cloud-safe by default — `enableWeakerNestedSandbox: true`, no `failIfUnavailable`; opt into the hard gate with `init.sh --strict-sandbox`; `sandbox.credentials.files` blocks sandboxed shells from reading credential dirs like `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/.netrc`, and `sandbox.credentials.envVars` removes named secrets such as `ANTHROPIC_API_KEY` and `AWS_SECRET_ACCESS_KEY` from their environment), plugins (5 baseline, +`context7` on four profiles, +`agentic-paper` on the paper tiers), `extraKnownMarketplaces` (our `agentic-plugins` marketplace, on every profile), hooks (SessionStart / ConfigChange / PreCompact / SessionEnd), `idleCompaction: false` + `autoCompactWindow: 1000000` (keep the full 1M context: by default Claude Code compacts near 400K, and summarizes a long conversation left idle for about an hour; whether auto-compact runs at all stays your machine's choice), `worktree.baseRef: head` (isolated agents start from your local commits, not from what was last pushed), `effortLevel: xhigh` + `verbose: true` tuned for agentic work.
+- `settings.json` — permissions (wildcard allow with bare tool names + deny list with `Edit(...)` rules for sensitive paths — `Edit(path)` covers all file-editing tools incl. `Write`/`NotebookEdit` per Claude Code v2.1.210+), sandbox (OS-level enforcement, cloud-safe by default — `enableWeakerNestedSandbox: true`, no `failIfUnavailable`; opt into the hard gate with `init.sh --strict-sandbox`; `sandbox.credentials.files` blocks sandboxed shells from reading credential dirs like `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/.netrc`, and `sandbox.credentials.envVars` removes named secrets such as `ANTHROPIC_API_KEY` and `AWS_SECRET_ACCESS_KEY` from their environment), plugins (`superpowers`, +`agentic-paper` on the paper tiers), `extraKnownMarketplaces` (our `agentic-plugins` marketplace, on every profile), hooks (SessionStart / ConfigChange / PreCompact / SessionEnd), `idleCompaction: false` + `autoCompactWindow: 1000000` (keep the full 1M context: by default Claude Code compacts near 400K, and summarizes a long conversation left idle for about an hour; whether auto-compact runs at all stays your machine's choice), `worktree.baseRef: head` (isolated agents start from your local commits, not from what was last pushed), `effortLevel: xhigh` + `verbose: true` tuned for agentic work.
 - `AGENTS.md` — the only instruction file. A template-managed region (always-on rules + the profile's guidance, refreshed on upgrade) and your own sections below it. Claude Code 2.1.277+, Codex and OpenCode all read it natively. **There is deliberately no `CLAUDE.md`:** Claude Code stops reading `AGENTS.md` natively as soon as any `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` exists at or above the working directory.
 - `rules/` — four base rules: `autonomous-work.md`, `operations.md` (path-scoped), `pr-discipline.md`, `project-conventions.md`.
 - `audit.log` — committed to git; `ConfigChange` hook appends a line on every `.claude/*` modification.

@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "context7@claude-plugins-official": true
-  },
   "permissions": {
     "allow": [
       "mcp__dblp__*",

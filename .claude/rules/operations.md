@@ -14,7 +14,7 @@ Loaded when you touch a settings or MCP file. Harness details that are easy to g
 
 Claude Code rejects `mcp__*` wildcards in `permissions.allow` — otherwise an unknown server could auto-execute tools. Allow rules must name a server: `mcp__<server>__<tool>` or `mcp__<server>__*`.
 
-The base template pre-allows the claude.ai-hosted connector servers (`mcp__claude_ai_Gmail__*`, `mcp__claude_ai_PubMed__*`, …), the context7 plugin MCP, and the two built-in introspection tools (`ListMcpResourcesTool`, `ReadMcpResourceTool`). For a custom or third-party plugin MCP, ask the user to add its literal entry to the gitignored `.claude/settings.local.json`:
+The base template pre-allows the claude.ai-hosted connector servers (`mcp__claude_ai_Gmail__*`, `mcp__claude_ai_PubMed__*`, …), and the two built-in introspection tools (`ListMcpResourcesTool`, `ReadMcpResourceTool`). For a custom or third-party plugin MCP, ask the user to add its literal entry to the gitignored `.claude/settings.local.json`:
 
 ```json
 { "permissions": { "allow": ["mcp__my_custom_server__*"] } }

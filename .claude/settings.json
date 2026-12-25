@@ -16,10 +16,6 @@
     "prometheus"
   ],
   "enabledPlugins": {
-    "claude-code-setup@claude-plugins-official": true,
-    "commit-commands@claude-plugins-official": true,
-    "hookify@claude-plugins-official": true,
-    "session-report@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
@@ -110,7 +106,6 @@
       "mcp__claude_ai_Notion__*",
       "mcp__claude_ai_monday_com__*",
       "mcp__claude_ai_alphaXiv__*",
-      "mcp__plugin_context7_context7__*",
       "ListMcpResourcesTool",
       "ReadMcpResourceTool",
       "mcp__fetch__*"

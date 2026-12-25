@@ -27,7 +27,7 @@ set -eu
 
 VALID_PROFILES=(info research paper paper-latex code)
 JQ="${JQ:-jq}"
-TEMPLATE_VERSION="v0.5.9"
+TEMPLATE_VERSION="v0.5.10"
 
 # --- capability plugins (v0.3) ------------------------------------------------
 # A profile "declares" a plugin by carrying <name>@$MARKETPLACE_NAME in the
@@ -485,6 +485,21 @@ plugins_enabled_here() {
         | select(.enabled == true) | .id ] | unique | .[]'
 }
 
+# superpowers is declared, not delivered: Claude Code loads a declared plugin only
+# once it is installed on the machine (CC 2.1.349+). Say so instead of failing.
+note_superpowers() {
+  local id="superpowers@claude-plugins-official" list
+  [ "${ARP_SKIP_PLUGIN_INSTALL:-}" = "1" ] && return 0
+  command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+  jq -e --arg i "$id" '.enabledPlugins[$i] == true' .claude/settings.json >/dev/null 2>&1 || return 0
+  list="$(claude plugin list --json 2>/dev/null)" || return 0
+  printf '%s' "$list" | jq -e --arg i "$id" --arg p "$(pwd -P)" \
+    'any(.[]; .id == $i and (.scope == "user" or .projectPath == $p))' >/dev/null 2>&1 && return 0
+  echo
+  echo "Note: superpowers is enabled here but not installed on this machine, so it will not load."
+  echo "  Once per machine, for all repos:  claude plugin install $id --scope user"
+}
+
 print_plugin_commands() {
   local declared="$1" prefix="${2:-  }"
   printf '%s%s\n' "$prefix" "claude plugin marketplace add ${MARKETPLACE_SOURCE} --scope project"
@@ -928,6 +943,7 @@ EOF
   # fail, so a plugin failure never hides the scaffold outcome. ensure_plugins
   # exits 5 on failure, naming the exact commands to run by hand.
   if [ "$dry_run" = "0" ]; then
+    note_superpowers
     ensure_plugins
   fi
 }

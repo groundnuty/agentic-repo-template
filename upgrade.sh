@@ -275,6 +275,21 @@ dedupe_plugin_superseded() {
 #     absent, nothing errors at session start). It MUST be loud.
 #
 # CONTRACT: never aborts. `set +e` is scoped here; failure sets PLUGIN_RC=1.
+# superpowers is declared, not delivered: Claude Code loads a declared plugin only
+# once it is installed on the machine (CC 2.1.349+). Say so instead of failing.
+note_superpowers() {
+  local id="superpowers@claude-plugins-official" list
+  [ "${ARP_SKIP_PLUGIN_INSTALL:-}" = "1" ] && return 0
+  command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+  jq -e --arg i "$id" '.enabledPlugins[$i] == true' .claude/settings.json >/dev/null 2>&1 || return 0
+  list="$(claude plugin list --json 2>/dev/null)" || return 0
+  printf '%s' "$list" | jq -e --arg i "$id" --arg p "$(pwd -P)" \
+    'any(.[]; .id == $i and (.scope == "user" or .projectPath == $p))' >/dev/null 2>&1 && return 0
+  echo
+  echo "Note: superpowers is enabled here but not installed on this machine, so it will not load."
+  echo "  Once per machine, for all repos:  claude plugin install $id --scope user"
+}
+
 ensure_plugins() {
   local declared d out rc missing="" enabled_here=""
   if ! command -v jq >/dev/null 2>&1; then
@@ -755,6 +770,7 @@ fi
 # stay in context. It cannot abort: `set +e` is scoped inside. The summary
 # below therefore ALWAYS prints.
 ensure_plugins
+note_superpowers
 
 echo
 echo "Upgraded ${OLD_VERSION:-unknown} -> ${NEW_VERSION} (profile: $PROFILE)."
