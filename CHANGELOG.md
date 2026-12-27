@@ -6,6 +6,12 @@ Design rationale, empirical research, and decision history live in [agentic-repo
 
 ---
 
+## [v0.5.11] — 2026-12-27
+
+- **superpowers stays out of repos that don't use this template.** v0.5.10 told you to install it with `--scope user`, which also turns it on in every other Claude Code session on the machine. The reminder and the README now add one command, `claude plugin disable superpowers@claude-plugins-official --scope user`. The plugin stays installed, and the template's own project setting turns it on. Checked on Claude Code 2.1.355: it loads in a template repo and not in a plain one.
+
+---
+
 ## [v0.5.10] — 2026-12-25
 
 **Five unused plugins are gone; superpowers stays.** A scan of 1,964 sessions on two machines found no use at all of `commit-commands`, `hookify`, `session-report` and `claude-code-setup` where they were available, and none of `context7` since July.

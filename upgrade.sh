@@ -287,7 +287,9 @@ note_superpowers() {
     'any(.[]; .id == $i and (.scope == "user" or .projectPath == $p))' >/dev/null 2>&1 && return 0
   echo
   echo "Note: superpowers is enabled here but not installed on this machine, so it will not load."
-  echo "  Once per machine, for all repos:  claude plugin install $id --scope user"
+  echo "  Once per machine (the second command keeps it out of repos without this template):"
+  echo "    claude plugin install $id --scope user"
+  echo "    claude plugin disable $id --scope user"
 }
 
 ensure_plugins() {
