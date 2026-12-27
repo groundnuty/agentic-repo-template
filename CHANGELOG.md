@@ -14,7 +14,7 @@ Design rationale, empirical research, and decision history live in [agentic-repo
 
 ## [v0.5.10] — 2026-12-25
 
-**Five unused plugins are gone; superpowers stays.** A scan of 1,964 sessions on two machines found no use at all of `commit-commands`, `hookify`, `session-report` and `claude-code-setup` where they were available, and none of `context7` since July.
+**Five unused plugins are gone; superpowers stays.** A scan of 1,964 sessions on two machines found no use at all of `commit-commands`, `hookify`, `session-report` and `claude-code-setup` where they were available, and a single session with `context7` since July (corrected 2026-12-27 after scanning a third machine).
 
 - **Removed from every profile:** those five, and the allow rule for context7's tools. The upgrade lists them as removed on purpose. If you do use one, enable it in `.claude/settings.local.json` and install it.
 - **`superpowers` stays, and you are told when it is missing.** Since Claude Code 2.1.349 a plugin that a repo only declares does not load until it is installed on the machine. `init.sh` and `upgrade.sh` now print the one-time command: `claude plugin install superpowers@claude-plugins-official --scope user`.
