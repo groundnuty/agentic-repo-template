@@ -579,11 +579,12 @@ report_custom_settings
 #   - template-owned files are UPDATED IN PLACE (every file the fresh init
 #     generated in $WORK), except KEEP_IF_PRESENT files that hold user content
 #     (a v0.5.0 $WORK generates neither; the guard stays for safety — those
-#     files are retired into AGENTS.md by the dedicated step below)
+#     files are retired into AGENTS.md by the dedicated step below). audit.log is
+#     the repo's own history: until v0.5.12 each upgrade reset it to our blank copy
 #   - files the template REMOVED on purpose are deleted per the manifest
 #     ($SRC/.claude/removed-files.txt) — the backup keeps copies
 #   - EVERYTHING ELSE in .claude/ is user content and is NOT TOUCHED.
-KEEP_IF_PRESENT="CLAUDE.md rules/project-conventions.md"
+KEEP_IF_PRESENT="CLAUDE.md rules/project-conventions.md audit.log"
 
 ( cd "$WORK/.claude" && find . -type f | sed 's|^\./||' ) | while IFS= read -r f; do
   case " $KEEP_IF_PRESENT " in

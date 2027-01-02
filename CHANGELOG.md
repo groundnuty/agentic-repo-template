@@ -6,6 +6,13 @@ Design rationale, empirical research, and decision history live in [agentic-repo
 
 ---
 
+## [v0.5.12] — 2027-01-02
+
+- **An upgrade no longer resets `.claude/audit.log`.** Every earlier version replaced that log with the template's short copy, while reporting it as untouched. Nothing was deleted for good: each upgrade kept the full log in its backup, `.claude.pre-upgrade-<version>/audit.log`. To get old lines back, copy them from there. Other files you own were not affected.
+- A new repo now starts with an empty audit log instead of five lines from the template's own history.
+
+---
+
 ## [v0.5.11] — 2026-12-27
 
 - **superpowers stays out of repos that don't use this template.** v0.5.10 told you to install it with `--scope user`, which also turns it on in every other Claude Code session on the machine. The reminder and the README now add one command, `claude plugin disable superpowers@claude-plugins-official --scope user`. The plugin stays installed, and the template's own project setting turns it on. Checked on Claude Code 2.1.355: it loads in a template repo and not in a plain one.
